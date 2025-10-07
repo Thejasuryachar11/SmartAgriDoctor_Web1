@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="static\images\logo.png">
+  <title>SmartAgriDoctor</title>
+
+  <link rel="icon" href="https://img.icons8.com/emoji/48/leaf-fluttering-in-wind-emoji.png" type="image/png">
+  
+  
+  <!-- Fonts and CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    // Initialize AOS (Animate On Scroll)
+    document.addEventListener('DOMContentLoaded', function() {
+      AOS.init({
+        duration: 1000, // Animation duration
+        once: true, // Whether animation should happen only once
+        mirror: false // Whether elements should animate when scrolled past
+      });
+    });
+  </script>
+</head>
+
+<header class="navbar" data-aos="fade-down">
+    <div class="logo">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SmartAgriDoctor Logo">
+    SmartAgriDoctor
+    <style>
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 2.5rem;     /* Bigger text */
+    font-weight: bold;
+    color: #2d7a2d;
+}
+
+.logo img {
+    height: 80px;          /* Bigger image */
+    margin-right: 12px;
+}
+</style>
+</div>
+
+
+    <nav>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="/pesticide">Store</a></li>
+            {% if 'user' in session %}
+                <li><a class="profile" href="{{ url_for('dashboard2') }}">👤 {{ session['user']['name'] }}</a></li>
+                <li><a href="/logout">Logout</a></li>
+            {% else %}
+                <li><a href="/login">Login</a></li>
+                <li><a href="/signup">Sign Up</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</header>
+
+<style>
+    .logo {
+        display: flex;
+        align-items: center;
+        font-size: 2rem;       /* Bigger name */
+        font-weight: bold;
+        color: #2d7a2d;
+    }
+
+    .logo img {
+        height: 40px;          /* Adjust logo size */
+        margin-right: 10px;    /* Space between image and text */
+    }
+
+    .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background-color: #f9f9f9;
+    }
+
+    .nav-links {
+        list-style: none;
+        display: flex;
+        gap: 15px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .nav-links a {
+        text-decoration: none;
+        color: black;
+        font-weight: bold;
+    }
+</style>
+
+  </header>
+
+  <!-- Hero Section -->
+<section class="hero" id="home" data-aos="fade-up">
+  <div class="hero-text" data-aos="fade-right">
+    <div class="morphing-thought">
+    <span id="morph-text"></span>
+  </div>
+    <style>
+.morphing-thought {
+    font-size: 1.2rem;           /* smaller size */
+    font-weight: 600;
+    color: #000;                 /* black text */
+    text-align: left;            /* left aligned */
+    margin-bottom: 10px;
+    height: 1.8rem;              /* prevent layout jump */
+    overflow: hidden;
+    position: relative;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#morph-text {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.5s ease-in-out;
+}
+
+#morph-text.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+</style>
+
+<script>
+const words = [
+    "Leading the way in smart farming...",
+    "Empowering farmers with AI...",
+    "Reducing crop loss efficiently...",
+    "Sustainable agriculture for all..."
+];
+
+let morphText = document.getElementById("morph-text");
+let current = 0;
+
+function morph() {
+    morphText.classList.remove("show"); // fade out
+    setTimeout(() => {
+        morphText.textContent = words[current];
+        morphText.classList.add("show"); // fade in
+        current = (current + 1) % words.length;
+    }, 500); // matches CSS transition
+}
+
+// Initialize
+morphText.textContent = words[0];
+morphText.classList.add("show");
+
+// Change text every 4 seconds
+setInterval(morph, 4000);
+</script>
+
+
+  
+    <h1>A Deep Learning-Based System<br>for Multilingual Crop Disease Detection</h1>
+    <p>SmartAgriDoctor helps farmers detect crop diseases using AI, get expert crop advisory, locate stores and track market prices — all in their local language.</p>
+
+    {% if session.get('user') %}
+      <a class="get_start button" href="{{ url_for('dashboard2') }}">Go to Dashboard</a>
+    {% else %}
+      <a class="get_start button" href="{{ url_for('login') }}">GET STARTED</a>
+    {% endif %}
+    
+  </div>
+<div class="hero-image-container" 
+     style="width: 700px; height: 500px; overflow: hidden; position: relative; margin: auto; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+    <img src="{{ url_for('static', filename='images/main page image.png') }}" 
+         alt="Main" class="hero-image show" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; object-fit: cover; opacity: 1; transition: opacity 1.5s ease-in-out, transform 8s ease-in-out;">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" 
+         alt="Logo" class="hero-image" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; object-fit: cover; opacity: 0; transition: opacity 1.5s ease-in-out, transform 8s ease-in-out;">
+    <img src="{{ url_for('static', filename='images/front3.png') }}" 
+         alt="Bot" class="hero-image" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; object-fit: cover; opacity: 0; transition: opacity 1.5s ease-in-out, transform 8s ease-in-out;">
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+    const images = document.querySelectorAll('.hero-image');
+    let current = 0;
+
+    function showNextImage() {
+        images.forEach((img, index) => {
+            if(index === current){
+                img.style.opacity = '1';
+                img.style.transform = 'scale(1.05)'; // subtle zoom-in
+            } else {
+                img.style.opacity = '0';
+                img.style.transform = 'scale(1)'; // reset zoom
+            }
+        });
+        current = (current + 1) % images.length;
+    }
+
+    showNextImage(); // initial
+    setInterval(showNextImage, 5000); // change every 5s
+});
+</script>
+
+
+
+
+</section>
+
+<style>
+  /* Floating chatbot icon */
+  #chatbot-icon {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #157347;
+    box-shadow: 0 6px 16px rgba(21, 115, 71, 0.6);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: background-color 0.3s ease;
+  }
+  #chatbot-icon:hover,
+  #chatbot-icon:focus {
+    background-color: #0f4d23;
+    outline: none;
+  }
+  #chatbot-icon img {
+    width: 32px;
+    height: 32px;
+    user-select: none;
+  }
+
+  /* Chatbot popup window */
+  #chatbot-window {
+    position: fixed;
+    bottom: 100px;
+    right: 30px;
+    width: 360px;
+    max-height: 520px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.18);
+    display: none;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    z-index: 10001;
+  }
+
+  /* Header */
+  #chatbot-header {
+    background-color: #157347;
+    color: white;
+    padding: 18px 24px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #chatbot-header svg {
+    width: 24px;
+    height: 24px;
+    fill: white;
+  }
+
+  /* Chat messages container */
+  #chat-messages {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Message bubbles */
+  .message {
+    max-width: 80%;
+    padding: 12px 18px;
+    border-radius: 20px;
+    line-height: 1.4;
+    font-size: 0.95rem;
+    user-select: text;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+  .message.user {
+    align-self: flex-end;
+    background-color: #28a745;
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .message.bot {
+    align-self: flex-start;
+    background-color: #e2e6ea;
+    color: #212529;
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Controls container */
+  #chat-controls {
+    padding: 12px 16px;
+    background-color: #fff;
+    border-top: 1px solid #ddd;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Start listening button */
+  #start-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    user-select: none;
+  }
+  #start-btn:hover,
+  #start-btn:focus {
+    background-color: #218838;
+    outline: none;
+  }
+
+  /* Text input */
+  #text-input {
+    flex: 1;
+    font-size: 1rem;
+    padding: 10px 14px;
+    border: 2px solid #ddd;
+    border-radius: 24px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.25s ease;
+  }
+  #text-input:focus {
+    border-color: #157347;
+  }
+
+  /* Send button */
+  #send-btn {
+    background-color: #157347;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease;
+    color: white;
+  }
+  #send-btn:hover,
+  #send-btn:focus {
+    background-color: #105923;
+    outline: none;
+  }
+  #send-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  /* Hint text */
+  #hint {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-style: italic;
+    user-select: none;
+    text-align: center;
+    margin: 8px 0 10px;
+  }
+
+  /* Scrollbar styling */
+  #chat-messages::-webkit-scrollbar {
+    width: 6px;
+  }
+  #chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  #chat-messages::-webkit-scrollbar-thumb {
+    background: #157347;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating chatbot icon -->
+<div id="chatbot-icon" tabindex="0" role="button" aria-label="Open chatbot" 
+     onclick="toggleChatbot()" 
+     onkeydown="if(event.key==='Enter' || event.key===' ') toggleChatbot()">
+  <!-- Replace src below with your actual bot icon or use emoji fallback -->
+  <img src="{{ url_for('static', filename='images/bot.png') }}" alt="Assistant" onerror="this.onerror=null;this.src='https://twemoji.maxcdn.com/v/latest/72x72/1f916.png'">
+</div>
+
+<!-- Chatbot popup window -->
+<div id="chatbot-window" role="region" aria-label="SmartAgri voice assistant chatbot">
+  <div id="chatbot-header">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+      <path d="M19 10v1a7 7 0 0 1-14 0v-1H4v1a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11v-1z"/>
+    </svg>
+    SmartAgri Assistant
+  </div>
+
+  <div id="chat-messages" aria-live="polite" aria-atomic="false">
+    <div class="message bot">Hi! Try saying or typing: "Detect crop disease", "Open crop advisory", "Show weather forecast", or "Show pesticides for tomato blight".</div>
+  </div>
+
+  <div id="chat-controls">
+    <button id="start-btn" aria-label="Start voice recognition">🎤</button>
+    <input type="text" id="text-input" placeholder="Type your message..." aria-label="Type your message here" autocomplete="off" />
+    <button id="send-btn" aria-label="Send message">
+      <!-- Paper plane icon -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="hint" aria-live="polite" aria-atomic="true">Try: "Detect crop disease"</div>
+</div>
+
+<script>
+  // Toggle chatbot window
+  function toggleChatbot() {
+    const botWindow = document.getElementById('chatbot-window');
+    if (botWindow.style.display === 'flex') {
+      botWindow.style.display = 'none';
+    } else {
+      botWindow.style.display = 'flex';
+      // Scroll to bottom on open
+      const messages = document.getElementById('chat-messages');
+      messages.scrollTop = messages.scrollHeight;
+      // Focus input when opened
+      document.getElementById('text-input').focus();
+    }
+  }
+
+  const startBtn = document.getElementById("start-btn");
+  const sendBtn = document.getElementById("send-btn");
+  const textInput = document.getElementById("text-input");
+  const chatMessages = document.getElementById("chat-messages");
+  const hint = document.getElementById("hint");
+
+  // Cycle hint messages
+  const hints = [
+    "Try: 'Detect crop disease'",
+    "Try: 'Open crop advisory'",
+    "Try: 'Show weather forecast'",
+    "Try: 'Show pesticides for tomato blight'",
+    "Try: 'Login to your account'"
+  ];
+  let hintIndex = 0;
+  setInterval(() => {
+    hint.textContent = hints[hintIndex];
+    hintIndex = (hintIndex + 1) % hints.length;
+  }, 4500);
+
+  // Speech Recognition setup
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    startBtn.disabled = true;
+    startBtn.textContent = "Voice Not Supported";
+    startBtn.style.cursor = "not-allowed";
+    addBotMessage("⚠️ Sorry, your browser does not support speech recognition.");
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-IN';
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript.trim();
+      addUserMessage(transcript);
+      processCommand(transcript.toLowerCase());
+    };
+
+    recognition.onerror = (event) => {
+      addBotMessage("Error: " + event.error);
+    };
+
+    recognition.onend = () => {
+      // re-enable start button after recognition ends
+      startBtn.disabled = false;
+      startBtn.textContent = "🎤";
+    };
+
+    startBtn.addEventListener("click", () => {
+      startBtn.disabled = true;
+      startBtn.textContent = "Listening...";
+      recognition.start();
+    });
+  }
+
+  // Add user message bubble
+  function addUserMessage(text) {
+    const msg = document.createElement("div");
+    msg.className = "message user";
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Add bot message bubble
+  function addBotMessage(text) {
+    const msg = document.createElement("div");
+    msg.className = "message bot";
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Process recognized commands and respond
+  function processCommand(text) {
+  if (!text.trim()) {
+    addBotMessage("Please say or type something.");
+    return;
+  }
+
+  if (text.includes("login")) {
+    addBotMessage("Redirecting you to login page...");
+    setTimeout(() => window.location.href = "/login", 1500);
+  } else if (text.includes("crop advisory")) {
+    addBotMessage("Opening crop advisory...");
+    setTimeout(() => window.location.href = "/advisory", 1500);
+  } else if (text.includes("detect disease") || text.includes("detect crop disease")) {
+    addBotMessage("Opening disease detection page...");
+    setTimeout(() => window.location.href = "/disease", 1500);
+  } else if (text.includes("weather")) {
+    addBotMessage("Showing weather forecast...");
+    setTimeout(() => window.location.href = "/weather", 1500);
+  } else if (text.includes("pesticide")) {
+    addBotMessage("Displaying pesticides...");
+    setTimeout(() => window.location.href = "/pesticides", 1500);
+  } else {
+    addBotMessage("Sorry, I didn't understand that. Please try another command.");
+  }
+}
+
+  // Handle sending typed message
+  function sendTypedMessage() {
+    const text = textInput.value.trim();
+    if (!text) return;
+    addUserMessage(text);
+    processCommand(text.toLowerCase());
+    textInput.value = '';
+    textInput.focus();
+  }
+
+  sendBtn.addEventListener("click", sendTypedMessage);
+
+  textInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendTypedMessage();
+    }
+  });
+</script>
+
+
+
+  <style>
+  /* Features section styling */
+  .features {
+    padding: 50px 20px;
+    text-align: center;
+    background: #f9f9f9;
+  }
+
+  .features h2 {
+    font-size: 2rem;
+    margin-bottom: 30px;
+    color: #050505;
+  }
+
+  /* Main feature block */
+  .main-feature {
+    background: #ffffff;
+    border: 2px solid #2e7d32;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+  }
+
+  /* Secondary feature grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .feature-card h3 {
+    margin-bottom: 10px;
+    color: #0a0a0a;
+  }
+
+  .feature-button a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 15px;
+    background: #2e7d32;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .feature-button a:hover {
+    background: #9feba4;
+  }
+</style>
+
+<!-- Features Section -->
+<section class="features" id="features" data-aos="zoom-in">
+  <h2>Features</h2>
+
+  <!-- Main Features -->
+  <div class="main-features">
+    <div class="main-feature" data-aos="fade-up" data-aos-delay="100">
+      <h3>🌿 Disease Detection</h3>
+      <p>Upload crop images and get instant disease analysis using deep learning.</p>
+      <div class="feature-button">
+        <a href="{{ url_for('detect') }}">Try Detection</a>
+      </div>
+    </div>
+
+    <div class="main-feature" data-aos="fade-up" data-aos-delay="200">
+      <h3>🛒 Purchase Medicine</h3>
+      <p>Buy Pesticides and fertilizers.</p>
+      <div class="feature-button">
+        <a href="{{ url_for('pesticide') }}">Buy Pesticides</a>
+      </div>
+    </div>
+  </div>
+
+<!-- Secondary Features Grid -->
+<div class="features-grid">
+  <div class="feature-card" data-aos="fade-up" data-aos-delay="300" style="border: 2px solid black; padding: 15px; border-radius: 8px;">
+    <h3>🛒 Store Locator</h3>
+    <p>Find nearby stores selling pesticides and fertilizers.</p>
+    <div class="feature-button">
+      <a href="{{ url_for('storelocator') }}">Locate Stores</a>
+    </div>
+  </div>
+
+  <div class="feature-card" data-aos="fade-up" data-aos-delay="400" style="border: 2px solid black; padding: 15px; border-radius: 8px;">
+    <h3>📋 Crop Advisory</h3>
+    <p>Receive curated treatment advice based on crop condition and region.</p>
+    <div class="feature-button">
+      <a href="{{ url_for('advisory') }}">Open Advisory</a>
+    </div>
+  </div>
+
+  <div class="feature-card" data-aos="fade-up" data-aos-delay="500" style="border: 2px solid black; padding: 15px; border-radius: 8px;">
+    <h3>📈 Market Prices</h3>
+    <p>Track real-time market prices for crops in your region.</p>
+    <div class="feature-button">
+      <a href="{{ url_for('market') }}">View Prices</a>
+    </div>
+  </div>
+
+  <div class="feature-card" data-aos="fade-up" data-aos-delay="600" style="border: 2px solid black; padding: 15px; border-radius: 8px;">
+    <h3>🌤 Weather Report</h3>
+    <p>Get accurate local weather updates to plan your farm activities.</p>
+    <div class="feature-button">
+      <a href="{{ url_for('weather') }}">View Weather</a>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Report Feature as separate main-feature -->
+<div class="main-feature report-feature" data-aos="fade-up" data-aos-delay="700" style="margin-top: 30px; border: 2px solid green; padding: 20px; border-radius: 8px;">
+  <h3>🌿 Report New Disease</h3>
+  <p>Upload images, write your observations, and report new diseases to us.</p>
+  <div class="feature-button">
+    <a href="{{ url_for('report') }}">Report</a>
+  </div>
+</div>
+
+
+</section>
+
+
+
+  <section class="info-sections" id="info-sections" data-aos="fade-up">
+  <style>
+    .info-sections {
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: auto;
+      font-family: Arial, sans-serif;
+    }
+    .info-sections h2 {
+      color: #090909;
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+    }
+    .info-sections p, 
+    .info-sections ol {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #444;
+    }
+    .info-sections ol {
+      padding-left: 20px;
+    }
+    .info-sections ol li {
+      margin-bottom: 10px;
+    }
+    .info-block {
+      margin-bottom: 30px;
+      background: #f8fdf8;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+  </style>
+
+
+
+
+
+<!-- About Us Section -->
+<section id="about-us" style="background-color: #fff; color: #000; padding: 80px 20px; font-family: Arial, sans-serif;">
+  <div class="container" style="max-width: 900px; margin: 0 auto;">
+
+    <!-- About Us Title -->
+    <div style="text-align: center; margin-bottom: 30px;" data-aos="fade-up" data-aos-duration="800">
+      <h2 style="font-size: 32px; font-weight: 700; letter-spacing: 1px; color: #4CAF50;">About Us</h2>
+      <p style="font-size: 16px; color: #555; max-width: 700px; margin: 10px auto 0;">
+        Learn more about our mission, vision, and the innovative solutions we bring to agriculture.
+      </p>
+    </div>
+
+    <!-- Logo & Tagline -->
+    <div style="text-align: center; margin-bottom: 50px;" data-aos="fade-down" data-aos-duration="800">
+      <h1 style="font-size: 40px; font-weight: 800; margin-bottom: 8px; color: #000;">SmartAgriDoctor</h1>
+      <p style="font-size: 18px; font-style: italic; color: #000;">"Nurturing plants, securing the future"</p>
+      <hr style="width: 60px; border: 2px solid #4CAF50; margin: 20px auto; border-radius: 5px;">
+    </div>
+
+    <!-- Our Vision -->
+    <div data-aos="fade-up" data-aos-duration="800" data-aos-delay="200" style="margin-bottom: 50px;">
+      <h2 style="font-size: 28px; margin-bottom: 10px; color: #000;">Our Vision</h2>
+      <p style="line-height: 1.7; color: #000;">
+        To empower every farmer with accessible, AI-driven tools that enhance productivity, reduce crop loss, and promote sustainable agriculture across Karnataka and beyond.
+      </p>
+    </div>
+
+    <!-- Our Mission -->
+    <div data-aos="fade-up" data-aos-duration="800" data-aos-delay="300" style="margin-bottom: 50px;">
+      <h2 style="font-size: 28px; margin-bottom: 10px; color: #000;">Our Mission</h2>
+      <p style="line-height: 1.7; color: #000;">
+        Bring advanced agricultural technology to the grassroots level, offering instant plant disease detection, weather forecasts, market trends, and pesticide store locators — all in one platform.
+      </p>
+    </div>
+
+    <!-- About SmartAgriDoctor -->
+    <div data-aos="fade-up" data-aos-duration="800" data-aos-delay="400" style="margin-bottom: 50px;">
+      <h2 style="font-size: 28px; margin-bottom: 10px; color: #000;">About SmartAgriDoctor</h2>
+      <p style="line-height: 1.7; color: #000;">
+        SmartAgriDoctor is an AI-powered agricultural assistant designed to address key challenges faced by farmers. It integrates deep learning for disease detection, multilingual support for accessibility, and real-time agricultural data to help farmers make informed decisions.
+      </p>
+      <p style="line-height: 1.7; color: #000;">
+        Whether it’s diagnosing crop diseases, finding nearby pesticide shops, tracking market prices, or getting weather updates — SmartAgriDoctor is here to guide farmers every step of the way.
+      </p>
+    </div>
+
+    <!-- How It Works -->
+    <div data-aos="fade-up" data-aos-duration="800" data-aos-delay="500" style="margin-bottom: 50px;">
+      <h2 style="font-size: 28px; margin-bottom: 10px; color: #000;">How It Works</h2>
+      <ol style="padding-left: 20px; line-height: 1.8; color: #000;">
+        <li>Sign up or log in to your SmartAgriDoctor account.</li>
+        <li>Upload a leaf/crop image.</li>
+        <li>Receive instant disease detection with treatment advice.</li>
+        <li>Locate stores, view market prices, weather reports, and get multilingual support.</li>
+      </ol>
+    </div>
+
+    <!-- Farmer Report & Feedback -->
+    <div data-aos="fade-up" data-aos-duration="800" data-aos-delay="600">
+      <h2 style="font-size: 28px; margin-bottom: 10px; color: #000;">Farmer Report & Feedback</h2>
+      <p style="line-height: 1.7; color: #000;">
+        Farmers can submit crop images and feedback to help SmartAgriDoctor collect more data and improve AI predictions.
+      </p>
+      <ul style="padding-left: 20px; line-height: 1.6; color: #000;">
+        <li>Better disease detection for your crops.</li>
+        <li>Improved AI recommendations and advice.</li>
+        <li>Smarter agricultural insights for all farmers.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- Meet the Team - Animated -->
+<div id="team" style="margin-top: 80px; text-align: center; font-family: 'Arial', sans-serif;">
+
+  <h2 style="font-size: 2rem; margin-bottom: 40px;" data-aos="fade-down" data-aos-duration="800">
+    Meet Our Team
+  </h2>
+
+  <!-- Guide -->
+  <div style="margin-bottom: 60px;" data-aos="zoom-in" data-aos-duration="800">
+    <img src="{{ url_for('static', filename='images/boss.jpeg') }}" alt="Prof Harish Kunder" style="width:150px; height:150px; border-radius:50%; object-fit:cover; margin-bottom: 15px;">
+    <h3>Prof. Harish Kunder</h3>
+    <p>HOD, AIML & DS, AIET Mijar<br>Project Guide</p>
+    <div class="social-icons" style="margin-top: 10px;">
+      <a href="https://www.linkedin.com/in/harish-kunder-45593678/" target="_blank"><i class="fab fa-linkedin"></i></a>
+    </div>
+  </div>
+
+  <!-- Team Members in One Row -->
+  <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 10px;">
+
+    <!-- Member 1 -->
+    <div style="flex: 0 0 220px; text-align: center; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" 
+         data-aos="fade-right" data-aos-duration="800">
+      <img src="{{ url_for('static', filename='images/theja.jpeg') }}" style="width:140px; height:140px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+      <h4>Theja Suryachar P J</h4>
+      <p>4th Year CSE(DS)<br>AIET Mijar</p>
+      <div class="social-icons" style="margin-top: 10px;">
+        <a href="mailto:thejasuryacharpj@gmail.com"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.linkedin.com/in/thejasuryachar11"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+
+    <!-- Member 2 -->
+    <div style="flex: 0 0 220px; text-align: center; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" 
+         data-aos="flip-left" data-aos-duration="800" data-aos-delay="100">
+      <img src="{{ url_for('static', filename='images/koli.jpeg') }}" style="width:140px; height:140px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+      <h4>Abhishek Koli</h4>
+      <p>4th Year CSE(DS)<br>AIET Mijar</p>
+      <div class="social-icons" style="margin-top: 10px;">
+        <a href="mailto:abhishekkoli1457@gmail.com"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.linkedin.com/in/abhishek-koli18/"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+
+    <!-- Member 3 -->
+    <div style="flex: 0 0 220px; text-align: center; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" 
+         data-aos="fade-up" data-aos-duration="800" data-aos-delay="200">
+      <img src="{{ url_for('static', filename='images/sujal.jpeg') }}" style="width:140px; height:140px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+      <h4>Sujal S Habalkar</h4>
+      <p>4th Year CSE(DS)<br>AIET Mijar</p>
+      <div class="social-icons" style="margin-top: 10px;">
+        <a href="mailto:habalkarsujal295@gmail.com"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.linkedin.com/in/sujal-habalkar/"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+
+    <!-- Member 4 -->
+    <div style="flex: 0 0 220px; text-align: center; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);" 
+         data-aos="zoom-in" data-aos-duration="800" data-aos-delay="300">
+      <img src="{{ url_for('static', filename='images/sleeper.jpeg') }}" style="width:140px; height:140px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+      <h4>M B Thimmaraju</h4>
+      <p>4th Year CSE(DS)<br>AIET Mijar</p>
+      <div class="social-icons" style="margin-top: 10px;">
+        <a href="mailto:mbthimma46@gmail.com"><i class="fas fa-envelope"></i></a>
+        <a href="https://www.linkedin.com/in/mb-thimmaraju-mbv81230/"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+</section>
+
+<!-- Footer -->
+<footer style="text-align: center; padding: 40px 20px; background: #e6ece9; color: #010901; font-family: 'Inter', sans-serif;">
+  <p>Contact us: <a href="mailto:thejasuryacharpj@gmail.com" style="color: #010901; text-decoration: underline;">support@smartagridoctor.com</a> | Phone: +91 6363485061</p>
+  <div style="margin: 20px 0;">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SmartAgriDoctor Logo" style="height: 80px;">
+  </div>
+  <p>&copy; 2025 SmartAgriDoctor. All rights reserved.</p>
+</footer>
+
+
+
+  <!-- JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 800, // Animation duration
+      once: true, // Whether animation should happen only once
+      easing: 'ease-in-out', // Easing function for animations
+    });
+    AOS.init();
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

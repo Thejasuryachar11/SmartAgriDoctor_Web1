@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="static/images/logo.png">
+<title>SmartAgriDoctor - Weather Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #ffffff;
+    color: #000;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background-color: #fff;
+    color: #111;
+    text-align: center;
+    padding: 1rem;
+    font-size: 1.4rem;
+    font-weight: bold;
+    border-bottom: 1px solid #ccc;
+  }
+  .container {
+    max-width: 960px;
+    margin: auto;
+    padding: 2rem;
+  }
+  input[type="text"], button {
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  input[type="text"] {
+    width: 65%;
+    border: 1px solid #aaa;
+    margin-right: 8px;
+  }
+  button {
+    background-color: #111;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  .section {
+    margin-top: 2rem;
+  }
+  .info-box, .forecast-box {
+    background: #f9f9f9;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+  .advice {
+    background: #eafde9;
+    padding: 1rem;
+    border-left: 5px solid #28a745;
+    font-weight: 500;
+  }
+  canvas {
+    margin-top: 1rem;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    width: 100% !important;
+    height: 250px !important;
+  }
+  .charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 768px) {
+    .charts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center;background-color:#2e7d32;padding:10px 20px;color:white;position:sticky;top:0;z-index:1000;">
+  <div style="font-size:1.5em;font-weight:bold;">SmartAgriDoctor</div>
+  <nav>
+    <ul style="list-style:none;display:flex;margin:0;padding:0;">
+      <li style="margin:0 10px;">
+        <a href="/" style="color:white;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:4px;">Home</a>
+      </li>
+      <li style="margin:0 10px;">
+        <a href="/pesticide" style="color:white;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:4px;">Store</a>
+      </li>
+      
+      {% if 'user' in session %}
+        <li style="margin:0 10px;">
+          <a class="profile" href="{{ url_for('dashboard2') }}" 
+             style="color:white;text-decoration:none;font-weight:500;background-color:#1b5e20;padding:6px 12px;border-radius:20px;">
+            👤 {{ session['user']['name'] }}
+          </a>
+        </li>
+        <li style="margin:0 10px;">
+          <a href="/logout" style="color:white;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:4px;">Logout</a>
+        </li>
+      {% else %}
+        <li style="margin:0 10px;">
+          <a href="/login" style="color:white;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:4px;">Login</a>
+        </li>
+        <li style="margin:0 10px;">
+          <a href="/signup" style="color:white;text-decoration:none;font-weight:500;padding:6px 10px;border-radius:4px;">Sign Up</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+
+
+<header>
+  🌤️ SmartAgriDoctor - Weather Dashboard & Farming Advisory
+</header>
+
+<div class="container">
+  <div>
+    <input type="text" id="cityInput" placeholder="Enter city or district..." />
+    <button onclick="getWeather()">Get Weather</button>
+  </div>
+
+  <div id="weatherInfo" class="section info-box"></div>
+  <div id="farmingAdvice" class="section advice"></div>
+
+  <div class="section forecast-box">
+    <h3>📅 5-Day Forecast</h3>
+    <div id="forecastCards" style="display:flex;gap:1rem;flex-wrap:wrap;"></div>
+  </div>
+
+  <div class="charts section">
+    <canvas id="tempChart"></canvas>
+    <canvas id="humidityChart"></canvas>
+    <canvas id="windChart"></canvas>
+    <canvas id="rainChart"></canvas>
+  </div>
+</div>
+
+<script>
+const apiKey = "3047676672178a7932f783cc8c0ed109";
+
+async function getWeather() {
+  const city = document.getElementById('cityInput').value.trim();
+  if (!city) return alert("Please enter a city");
+
+  try {
+    const currentRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
+    const currentData = await currentRes.json();
+
+    if (currentData.cod !== 200) throw new Error(currentData.message);
+
+    const forecastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`);
+    const forecastData = await forecastRes.json();
+
+    const { name, main, weather, wind, sys, visibility } = currentData;
+    const desc = weather[0].description;
+    const sunrise = new Date(sys.sunrise * 1000).toLocaleTimeString();
+    const sunset = new Date(sys.sunset * 1000).toLocaleTimeString();
+
+    document.getElementById("weatherInfo").innerHTML = `
+      <h3>${name}</h3>
+      <p>🌡️ Temp: ${main.temp}°C &nbsp; 💧 Humidity: ${main.humidity}% &nbsp; 💨 Wind: ${wind.speed} m/s</p>
+      <p>Condition: ${desc} | Visibility: ${(visibility / 1000).toFixed(1)} km</p>
+      <p>🌅 Sunrise: ${sunrise} | 🌇 Sunset: ${sunset}</p>
+    `;
+
+    let advice = getFarmingAdvice(main.temp, main.humidity, weather[0].main);
+    document.getElementById("farmingAdvice").innerHTML = `<b>English:</b> ${advice.en}<br><b>Kannada:</b> ${advice.kn}`;
+
+    renderForecast(forecastData.list);
+    renderCharts(forecastData.list);
+
+  } catch (err) {
+    alert("City not found. Try a major city or district.");
+    console.error(err);
+  }
+}
+
+function getFarmingAdvice(temp, humidity, condition) {
+  let weather = condition.toLowerCase();
+
+  if (weather.includes("rain")) {
+    return {
+      en: "🌧️ Rain likely. Avoid pesticide/fertilizer spraying. Ensure field drainage to prevent waterlogging.",
+      kn: "🌧️ ಮಳೆ ಸಾಧ್ಯತೆ ಇದೆ. ಕೀಟನಾಶಕ/ರಸಗೊಬ್ಬರ ಸಿಂಪಡಣೆ ತಪ್ಪಿಸಿ. ನೀರು ನಿಂತುಕೊಳ್ಳದಂತೆ ವ್ಯವಸ್ಥೆ ಮಾಡಿ."
+    };
+  }
+  if (temp > 35) {
+    return {
+      en: "🔥 High temp. Water crops early morning or evening. Use shade nets for sensitive plants.",
+      kn: "🔥 ಹೆಚ್ಚಿನ ಉಷ್ಣಾಂಶ. ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ನೀರು ಹಾಯಿಸಿ. ಸಂವೇದನಾಶೀಲ ಬೆಳೆಗಳಿಗೆ ಛಾಯಾ ಜಾಲ ಬಳಸಿ."
+    };
+  }
+  if (temp < 15) {
+    return {
+      en: "❄️ Cold warning. Use mulch to retain warmth. Avoid overwatering to prevent frost damage.",
+      kn: "❄️ ಚಳಿ ಎಚ್ಚರಿಕೆ. ಮುಲ್ಚ್ ಬಳಸಿ ತಾಪಮಾನ ಉಳಿಸಿ. ಹಿಮ ಹಾನಿ ತಪ್ಪಿಸಲು ಅತಿಯಾದ ನೀರು ತಪ್ಪಿಸಿ."
+    };
+  }
+  if (humidity > 80) {
+    return {
+      en: "💦 High humidity can cause fungal diseases. Improve ventilation and use preventive fungicides.",
+      kn: "💦 ಹೆಚ್ಚು ತೇವಾಂಶವು ಶಿಲೀಂಧ್ರ ರೋಗಗಳಿಗೆ ಕಾರಣವಾಗಬಹುದು. ಗಾಳಿ ಚಲನೆ ಹೆಚ್ಚಿಸಿ, ತಡೆಗಟ್ಟುವ ಔಷಧ ಬಳಸಿ."
+    };
+  }
+  return {
+    en: "✅ Weather is suitable for sowing, irrigation, and field work.",
+    kn: "✅ ಹವಾಮಾನ ಬಿತ್ತನೆ, ನೀರಾವರಿ ಮತ್ತು ಕೃಷಿ ಕಾರ್ಯಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ."
+  };
+}
+
+function renderForecast(list) {
+  const forecastDiv = document.getElementById("forecastCards");
+  forecastDiv.innerHTML = "";
+  const daily = {};
+
+  list.forEach(item => {
+    const date = item.dt_txt.split(" ")[0];
+    if (!daily[date]) daily[date] = item;
+  });
+
+  Object.keys(daily).slice(0, 5).forEach(date => {
+    const d = daily[date];
+    forecastDiv.innerHTML += `
+      <div class="info-box" style="flex:1;">
+        <strong>${new Date(date).toLocaleDateString()}</strong>
+        <p><img src="https://openweathermap.org/img/wn/${d.weather[0].icon}.png"/></p>
+        <p>${d.weather[0].main}</p>
+        <p>${d.main.temp}°C</p>
+      </div>
+    `;
+  });
+}
+
+function renderCharts(data) {
+  const labels = [], temps = [], hums = [], winds = [], rains = [];
+  const daily = {};
+
+  data.forEach(item => {
+    const date = item.dt_txt.split(" ")[0];
+    if (!daily[date]) daily[date] = item;
+  });
+
+  Object.keys(daily).slice(0, 5).forEach(date => {
+    const item = daily[date];
+    labels.push(new Date(date).toLocaleDateString());
+    temps.push(item.main.temp);
+    hums.push(item.main.humidity);
+    winds.push(item.wind.speed);
+    rains.push(item.pop * 100);
+  });
+
+  const opts = (titleText, legendText, color, data) => ({
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: legendText, // Legend shows only short text
+        data,
+        borderColor: color,
+        fill: false,
+        borderWidth: 2,
+        pointBackgroundColor: color
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: {
+          display: true,
+          text: titleText, // Title can be full bilingual text
+          color: "#000",
+          font: {
+            size: 16,
+            weight: 'bold'
+          }
+        },
+        legend: {
+          display: true,
+          labels: {
+            color: "#000",
+            font: {
+              size: 14,
+              weight: 'bold'
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: "#000",
+            font: { size: 12, weight: 'bold' }
+          }
+        },
+        y: {
+          ticks: {
+            color: "#000",
+            font: { size: 12, weight: 'bold' }
+          }
+        }
+      }
+    }
+});
+  // Create charts with bilingual titles and legends
+  Chart.defaults.color = "#000"; // Set default text color for all charts
+
+  new Chart(document.getElementById('tempChart'),
+    opts("Temperature (°C) / ತಾಪಮಾನ (°C)", "Temp", "#f39c12", temps));
+
+new Chart(document.getElementById('humidityChart'),
+    opts("Humidity (%) / ಆರ್ದ್ರತೆ (%)", "Humidity", "#3498db", hums));
+
+new Chart(document.getElementById('windChart'),
+    opts("Wind Speed (m/s) / ಗಾಳಿ ವೇಗ", "Wind", "#2ecc71", winds));
+
+new Chart(document.getElementById('rainChart'),
+    opts("Rain Probability (%) / ಮಳೆ ಸಾಧ್ಯತೆ (%)", "Rain", "#9b59b6", rains));
+  }
+</script>
+</body>
+</html>

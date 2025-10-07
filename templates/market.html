@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" type="image/png" href="static/images/logo.png">
+<title>SmartAgriDoctor — Karnataka Dashboard</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Leaflet (free OSM maps) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+  :root {
+    --bg: #f5f9f4;
+    --card: #ffffff;
+    --muted: #666;
+    --accent: #0b6623;
+    --accent-light: #d8f3dc;
+    --up: #16a34a;
+    --down: #ef4444;
+  }
+
+  body {
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .btn {
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+  }
+  .btn-primary:hover {
+    background: #09551b;
+    transform: translateY(-1px);
+  }
+
+  .card {
+    background: var(--card);
+    padding: 14px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-top: 4px solid var(--accent-light);
+    margin-bottom:12px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+  }
+  th {
+    background: var(--accent-light);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .muted { color: var(--muted); }
+  .up { color: var(--up); font-weight: 700; }
+  .down { color: var(--down); font-weight: 700; }
+
+  #mapPanel { height:360px; border-radius:8px; background: var(--accent-light); overflow:hidden; }
+  #leafletMap { width:100%; height:100%; }
+
+  .legend { margin-top:8px; font-size:13px; color:#333; }
+  .hidden { display:none; }
+  .small { font-size:13px; color:#666; }
+
+  @media (max-width:1000px) { .layout { grid-template-columns:1fr; } }
+
+  /* Navbar styling */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(90deg,#2e7d32,#1b5e20);
+    padding:12px 24px;
+    color:white;
+    position: sticky;
+    top:0;
+    z-index:1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-bottom-left-radius:8px;
+    border-bottom-right-radius:8px;
+  }
+  .navbar .logo {
+    font-size:1.7em;
+    font-weight:700;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    transition: transform 0.2s ease;
+  }
+  .navbar .logo:hover { transform: scale(1.05); }
+  .nav-links { display:flex; list-style:none; gap:12px; margin:0; padding:0; }
+  .nav-links li a {
+    color:white;
+    text-decoration:none;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:6px;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .nav-links li a:hover { background:rgba(255,255,255,0.15); transform:translateY(-1px); }
+  .nav-links li a.profile {
+    background-color:#1b5e20;
+    padding:8px 16px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-weight:600;
+  }
+  .nav-links li a.profile:hover { background-color:#145214; transform:translateY(-1px); }
+  @media (max-width:800px) { .nav-links { flex-wrap:wrap; justify-content:flex-end; gap:8px; } }
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<header class="navbar">
+  <div class="logo">SmartAgriDoctor</div>
+  <nav>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/pesticide">Store</a></li>
+      {% if 'user' in session %}
+      <li><a class="profile" href="{{ url_for('dashboard2') }}">👤 {{ session['user']['name'] }}</a></li>
+      <li><a href="/logout">Logout</a></li>
+      {% else %}
+      <li><a href="/login">Login</a></li>
+      <li><a href="/signup">Sign Up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>
+
+<section style="padding:20px; text-align:center;">
+  <h1>SmartAgriDoctor — Karnataka Market Prices</h1>
+</section>
+
+<div class="card">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <select id="districtSelect"><option value="">All Districts</option></select>
+    <select id="marketSelect"><option value="">All Markets</option></select>
+    <select id="cropSelect"><option value="">Select Crop (required)</option></select>
+    <input id="searchBox" placeholder="Search market / district..." style="flex:1"/>
+    <button id="shareAllBtn" class="btn">Share on WhatsApp</button>
+    <button id="downloadPDFBtn" class="btn btn-primary">Download PDF</button>
+    <button id="downloadBtn" class="btn btn-primary">Download CSV</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="card" style="min-height:470px">
+    <table id="priceTable">
+      <thead>
+        <tr><th>Crop</th><th>Market</th><th>District</th><th>Price (₹/qtl)</th><th>Change</th><th>Share</th></tr>
+      </thead>
+      <tbody><tr><td colspan="6" class="muted">Select a crop to display data.</td></tr></tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">Price distribution</div>
+      <canvas id="pieChart" height="260"></canvas>
+      <div id="pieLegend" class="legend muted"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">Prediction & Advice</div>
+      <div id="adviceBox" class="muted">Select a crop to show advice.</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">7-day trend</div>
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="max-width:420px;">
+  <div style="font-weight:600;margin-bottom:8px">Karnataka map</div>
+  <div id="mapPanel"><div id="leafletMap"></div></div>
+</div>
+
+<script>
+// ------------------ Data ------------------
+const districts = ['Bagalkot','Bengaluru Rural','Bengaluru Urban','Belagavi','Bellary','Bidar','Chamarajanagar','Chikmagalur','Chikkaballapur','Chitradurga','Dakshina Kannada','Davanagere','Dharwad','Gadag','Hassan','Haveri','Kalaburagi','Kodagu','Kolar','Koppal','Mandya','Mysuru','Raichur','Ramanagara','Shivamogga','Tumakuru','Udupi','Uttara Kannada','Vijayapura','Yadgir'];
+const uniqDistricts = [...new Set(districts)].sort();
+const crops = ['Rice','Ragi','Maize','Jowar','Tur (Tur Dal)','Coconut','Cotton','Wheat','Sugarcane','Onion','Tomato','Potato','Groundnut','Soybean','Arecanut','Banana','Chillies','Sunflower','Turmeric','Cardamom','Paddy','Pulses','Brinjal','Drumstick','Coriander','Beans','Green Gram','Black Gram','Cucumber','Okra'];
+const cropBase = { 'Rice':2500,'Ragi':3000,'Maize':2000,'Jowar':1900,'Tur (Tur Dal)':1800,'Coconut':1000,'Cotton':1800,'Wheat':1800,'Sugarcane':3000,'Onion':2000,'Tomato':1000,'Potato':1200,'Groundnut':4200,'Soybean':3500,'Arecanut':5200,'Banana':1800,'Chillies':6000,'Sunflower':4000,'Turmeric':8500,'Cardamom':120000,'Paddy':2400,'Pulses':4500,'Brinjal':1400,'Drumstick':1200,'Coriander':4500,'Beans':2000,'Green Gram':4200,'Black Gram':4400,'Cucumber':1100,'Okra':1500};
+
+let marketData=[];
+uniqDistricts.forEach(d=>{
+  crops.forEach(c=>{
+    const base=cropBase[c]||2000;
+    const variation=(Math.random()-0.45)*0.18;
+    const price=Math.round(base*(1+variation));
+    const change=+((Math.random()-0.4)*2).toFixed(1);
+    const history=[];
+    for(let i=6;i>=0;i--){
+      const val=Math.round(price*(1+(Math.sin(i+Math.random())*0.02)+((Math.random()-0.5)*0.01)));
+      history.push(val);
+    }
+    marketData.push({crop:c,market:d+' APMC',district:d,price,change,history,lat:15.0+(Math.random()-0.5)*3,lng:75.5+(Math.random()-0.5)*3});
+  });
+});
+
+// ------------------ Elements ------------------
+const districtSelect = document.getElementById('districtSelect');
+const marketSelect = document.getElementById('marketSelect');
+const cropSelect = document.getElementById('cropSelect');
+const searchBox = document.getElementById('searchBox');
+const tbody = document.querySelector('#priceTable tbody');
+const pieLegend = document.getElementById('pieLegend');
+const adviceBox = document.getElementById('adviceBox');
+const downloadBtn = document.getElementById('downloadBtn');
+const downloadPDFBtn = document.getElementById('downloadPDFBtn');
+const shareAllBtn = document.getElementById('shareAllBtn');
+
+// ------------------ Filters ------------------
+function populateFilters(){
+  districtSelect.innerHTML='<option value="">All Districts</option>'+uniqDistricts.map(d=>`<option value="${d}">${d}</option>`).join('');
+  const markets=[...new Set(marketData.map(r=>r.market))].sort();
+  marketSelect.innerHTML='<option value="">All Markets</option>'+markets.map(m=>`<option value="${m}">${m}</option>`).join('');
+  cropSelect.innerHTML='<option value="">Select Crop (required)</option>'+crops.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+populateFilters();
+
+// ------------------ Map ------------------
+let leafletMap, leafletMarkers=[];
+const karnatakaCenter=[15.3173,75.7139];
+function initMap(){
+  leafletMap=L.map('leafletMap').setView(karnatakaCenter,6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18, attribution:'© OpenStreetMap'}).addTo(leafletMap);
+}
+function updateMap(rows){
+  leafletMarkers.forEach(m=>leafletMap.removeLayer(m));
+  leafletMarkers=[];
+  if(rows.length===0){ leafletMap.setView(karnatakaCenter,6); return; }
+  rows.forEach(r=>{
+    const marker=L.marker([r.lat,r.lng]).addTo(leafletMap)
+      .bindPopup(`<b>${r.crop}</b><br>${r.market}, ${r.district}<br>₹${r.price}`);
+    leafletMarkers.push(marker);
+  });
+  const group=L.featureGroup(leafletMarkers);
+  leafletMap.fitBounds(group.getBounds().pad(0.4));
+}
+
+// ------------------ Charts & Table ------------------
+let pieChart=null, trendChart=null;
+function genPalette(n){
+  const base=['#3366cc','#dc3912','#ff9900','#109618','#990099','#0099c6','#dd4477','#66aa00','#b82e2e','#316395'];
+  return Array.from({length:n},(_,i)=>base[i%base.length]);
+}
+function render(){
+  const district=districtSelect.value;
+  const market=marketSelect.value;
+  const crop=cropSelect.value;
+  const q=(searchBox.value||'').toLowerCase().trim();
+
+  if(!crop){
+    tbody.innerHTML='<tr><td colspan="6" class="muted">Please select a crop to view prices and advice.</td></tr>';
+    pieLegend.innerHTML='';
+    adviceBox.innerHTML='Select a crop to show prediction & advice';
+    if(pieChart){ pieChart.destroy(); pieChart=null; }
+    if(trendChart){ trendChart.destroy(); trendChart=null; }
+    updateMap([]);
+    return;
+  }
+
+  const rows=marketData.filter(r=>{
+    if(district && r.district!==district) return false;
+    if(market && r.market!==market) return false;
+    if(crop && r.crop!==crop) return false;
+    if(q && !(`${r.crop} ${r.market} ${r.district}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if(rows.length===0){ tbody.innerHTML='<tr><td colspan="6" class="muted">No data for this selection.</td></tr>'; updateMap([]); return; }
+
+  tbody.innerHTML=rows.map(r=>`<tr>
+    <td>${r.crop}</td><td>${r.market}</td><td>${r.district}</td>
+    <td>₹${Number(r.price).toLocaleString('en-IN')}</td>
+    <td class="${r.change>=0?'up':'down'}">${r.change>=0?'↑':'↓'} ${Math.abs(r.change)}%</td>
+    <td><button class="btn" onclick="shareRow('${encodeURIComponent(r.crop)}','${encodeURIComponent(r.market)}','${r.price}')">WhatsApp</button></td>
+  </tr>`).join('');
+
+  // Pie chart
+  const labels=rows.map(r=>r.market);
+  const data=rows.map(r=>r.price);
+  const ctxPie=document.getElementById('pieChart').getContext('2d');
+  if(pieChart) pieChart.destroy();
+  pieChart=new Chart(ctxPie,{type:'pie',data:{labels,datasets:[{data,backgroundColor:genPalette(labels.length)}]},options:{plugins:{legend:{display:false}}}});
+  pieLegend.innerHTML=rows.map((r,i)=>`<div><span style="display:inline-block;width:12px;height:12px;background:${pieChart.data.datasets[0].backgroundColor[i]};margin-right:8px"></span>${r.market} · ₹${Number(r.price).toLocaleString('en-IN')}</div>`).join('');
+
+  // Trend chart
+  const hist=rows[0].history||[];
+  const ctxTrend=document.getElementById('trendChart').getContext('2d');
+  if(trendChart) trendChart.destroy();
+  trendChart=new Chart(ctxTrend,{type:'line',data:{labels:['D-6','D-5','D-4','D-3','D-2','D-1','Today'],datasets:[{label:'Price',data:hist,borderColor:'#1565c0',fill:false,tension:0.3}]},options:{plugins:{legend:{display:false}}}});
+
+  const avgChange=rows.reduce((s,r)=>s+(r.change||0),0)/rows.length;
+  const predicted=Math.round(rows[0].price*(1+(avgChange/100)));
+  const advice=avgChange>0?'Prices rising — consider holding for short-term gains.':'Prices falling — consider selling to avoid further loss.';
+  adviceBox.innerHTML=`<div>Predicted next price: ₹${Number(predicted).toLocaleString('en-IN')}</div><div style="margin-top:6px"><b>Advice:</b> ${advice}</div>`;
+
+  updateMap(rows);
+}
+
+// ------------------ Share & Download ------------------
+function shareRow(crop,market,price){ 
+  const msg=`${decodeURIComponent(crop)} @ ${decodeURIComponent(market)} — ₹${price}`; 
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank'); 
+}
+shareAllBtn.onclick=function(){
+  const crop=cropSelect.value; if(!crop){ alert('Select crop first'); return; }
+  let msg='';
+  marketData.filter(r=>r.crop===crop).forEach(r=>{ msg+=`${r.crop} @ ${r.market} — ₹${r.price}\n`; });
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+};
+downloadBtn.onclick=function(){
+  const crop=cropSelect.value; if(!crop){ alert('Select crop first'); return; }
+  let csv='Crop,Market,District,Price,Change\n';
+  marketData.filter(r=>r.crop===crop).forEach(r=>{ csv+=`${r.crop},${r.market},${r.district},${r.price},${r.change}\n`; });
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download=`${crop}_prices.csv`; a.click();
+};
+downloadPDFBtn.onclick=function(){
+  const { jsPDF } = window.jspdf; const doc = new jsPDF();
+  const crop=cropSelect.value; if(!crop){ alert('Select crop first'); return; }
+  const rowsPDF=marketData.filter(r=>r.crop===crop).map(r=>[r.crop,r.market,r.district,r.price,r.change]);
+  doc.autoTable({head:[['Crop','Market','District','Price','Change']],body:rowsPDF});
+  doc.save(`${crop}_prices.pdf`);
+};
+
+// ------------------ Events ------------------
+[districtSelect,marketSelect,cropSelect].forEach(el=>el.addEventListener('change',render));
+searchBox.addEventListener('input',render);
+
+// ------------------ Init ------------------
+initMap();
+render();
+</script>
+
+</body>
+</html>

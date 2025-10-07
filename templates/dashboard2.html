@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+<title>Dashboard - SmartAgriDoctor</title>
+<style>
+/* --- Base Styles --- */
+body {
+    background-color: #f9f9f9;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    color: #1a1a1a;
+}
+header {
+    background-color: #ffffff;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+.logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #080808;
+}
+.welcome-message {
+    font-size: 1rem;
+    color: #080808;
+}
+.container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+h1 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    color: #03284d;
+}
+
+/* --- Cards --- */
+.flex-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 2rem;
+}
+.card {
+    background-color: #ffffff;
+    flex: 1;
+    min-width: 300px;
+    padding: 1.8rem;
+    border-radius: 12px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    color: #1a1a1a;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.card img {
+    width: 120px;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+    border: 1px solid #ccc;
+}
+
+/* --- Buttons --- */
+.buttons-dashboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin: 2rem 0;
+}
+.dashboard-btn {
+    width: 250px;
+    padding: 1rem;
+    text-align: center;
+    background-color: #dddbdb;
+    color: #090909;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    transition: background 0.2s, transform 0.2s;
+}
+.dashboard-btn:hover {
+    background-color: #4fd35c;
+    transform: translateY(-2px);
+}
+.dashboard-btn small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    color: #060606;
+}
+.logout-btn {
+    background-color: #7c7979;
+}
+.logout-btn:hover {
+    background-color: #ef1f08;
+}
+
+/* --- Links --- */
+a {
+    color: #2c3e50;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+/* --- Responsive --- */
+@media (max-width: 900px) {
+    .flex-cards {
+        flex-direction: column;
+    }
+    .dashboard-btn {
+        width: 100%;
+    }
+}
+
+/* Centered Home Button */
+.header-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+.home-btn {
+    padding: 0.5rem 1.2rem;
+    background-color: #f1f3f6;
+    color: #0b0b0b;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s;
+}
+.home-btn:hover {
+    background-color: #6ce055;
+    transform: translateY(-2px);
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">SmartAgriDoctor</div>
+    <div class="header-center">
+        <a href="/" class="home-btn">Home</a>
+    </div>
+    <div class="welcome-message">Welcome, {{ name }}!</div>
+</header>
+
+<div class="container">
+    <h1>Dashboard</h1>
+    <div class="flex-cards">
+        <!-- Farmer Reports Card -->
+        <div class="card">
+            <h3>📋 Farmer Reports</h3>
+            {% if reports %}
+            <ul>
+                {% for report in reports %}
+                <li style="margin-bottom: 15px;">
+                    <strong>{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</strong> – {{ report.message }}<br>
+                    {% if report.images %}
+    {% for img in report.images.split(',') %}
+        <img src="{{ url_for('static', filename='uploads/' + img) }}" alt="Report image" width="120">
+    {% endfor %}
+{% endif %}
+
+                    <form action="{{ url_for('delete_report', report_id=report.id) }}" method="POST" style="margin-top:5px;">
+                        <button type="submit">🗑 Delete</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No reports submitted yet.</p>
+            {% endif %}
+            <a href="{{ url_for('report') }}" class="dashboard-btn" style="margin-top:12px;">➕ Submit New Report</a>
+        </div>
+
+        <!-- Disease Detection History Card -->
+        <div class="card">
+            <h3>🧾 Disease Detection History</h3>
+            {% if history %}
+            <ul>
+                {% for item in history %}
+                <li style="margin-bottom: 12px;">
+                    <strong>{{ item.detected_on.strftime('%Y-%m-%d %H:%M') }}</strong> – {{ item.disease_name }}<br>
+                    {% if item.image_path %}
+                    <img src="{{ url_for('static', filename='uploads/' + item.image_path) }}" alt="Detected image" width="120">
+                    {% endif %}
+                    <form action="{{ url_for('delete_history', history_id=item.id) }}" method="POST" style="margin-top:5px;">
+                        <button type="submit">🗑 Delete</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No disease detection history available.</p>
+            {% endif %}
+            <a href="{{ url_for('detect') }}" class="dashboard-btn" style="margin-top:12px;">➕ Upload and Detect Disease</a>
+        </div>
+    </div>
+
+    <!-- Quick Access Buttons -->
+    <div class="buttons-dashboard">
+        <a href="/pesticide" class="dashboard-btn">🧪 Pesticide Store<small>Explore treatments & fertilizers</small></a>
+        <a href="/market" class="dashboard-btn">📈 Market Prices<small>Today’s crop prices</small></a>
+        <a href="/weather" class="dashboard-btn">⛅ Weather Report<small>Local forecasts</small></a>
+        <a href="/advisory" class="dashboard-btn">📋 Crop Advisory<small>Regional advice</small></a>
+    </div>
+
+    <!-- Account Settings -->
+    <div class="card">
+        <h3>Account Settings</h3>
+        <p><strong>Name:</strong> {{ name }}</p>
+        <p><strong>Phone:</strong> {{ phone }}</p>
+        <a href="/forgot-password">Change Password</a>
+    </div>
+
+    <!-- Logout Button -->
+    <div class="buttons-dashboard" style="margin-top: 2rem;">
+        <a href="/logout" class="dashboard-btn logout-btn">🚪 Logout<small>End your session</small></a>
+    </div>
+</div>
+</body>
+</html>

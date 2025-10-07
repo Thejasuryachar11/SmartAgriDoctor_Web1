@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farmer Feedback - SmartAgriDoctor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f9f9f9;
+        margin: 0;
+        color: #000;
+    }
+
+    /* --- Navbar --- */
+    header.navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #ffffff;
+        padding: 1rem 2rem;
+        border-bottom: 1px solid #e0e0e0;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .navbar .logo {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #090909;
+    }
+
+    .header-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    .home-btn {
+        padding: 0.6rem 1.3rem;
+        background-color: #e7f6e7;
+        color: #0b0b0b;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.2s;
+        border: 1px solid #ccc;
+    }
+
+    .home-btn:hover {
+        background-color: #6ce055;
+        transform: translateY(-2px);
+    }
+
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .nav-right a {
+        text-decoration: none;
+        color: #000;
+        font-weight: 500;
+    }
+
+    .nav-right a:hover {
+        text-decoration: underline;
+    }
+
+    /* --- Section --- */
+    section {
+        max-width: 750px;
+        margin: 40px auto;
+        background: #fff;
+        padding: 25px 30px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 20px;
+        color: #03284d;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        color: #333;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+    }
+
+    textarea {
+        height: 100px;
+        resize: vertical;
+    }
+
+    button {
+        width: 100%;
+        background-color: #4caf50;
+        color: white;
+        padding: 12px;
+        font-size: 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+        background-color: #45a049;
+    }
+
+    .note {
+        font-size: 13px;
+        text-align: center;
+        margin-top: 15px;
+        color: #555;
+        line-height: 1.5;
+    }
+
+    .lang-label {
+        font-size: 12px;
+        font-weight: normal;
+        color: #666;
+    }
+</style>
+</head>
+<body>
+
+<!-- 🔹 Navigation Bar -->
+<header class="navbar">
+    <div class="logo">SmartAgriDoctor</div>
+    <div class="header-center">
+        <a href="/" class="home-btn">🏠 Home</a>
+    </div>
+    <div class="nav-right">
+        {% if 'user' in session %}
+            <a href="{{ url_for('dashboard2') }}">👤 {{ session['user']['name'] }}</a>
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- 🔹 Feedback Form Section -->
+<section>
+    <h2>Farmer Feedback Form / ರೈತರ ಪ್ರತಿಕ್ರಿಯೆ ಫಾರ್ಮ್</h2>
+
+    <form method="POST" action="{{ url_for('report') }}" enctype="multipart/form-data">
+
+        <label>Farmer Name <span class="lang-label">(ರೈತರ ಹೆಸರು)</span></label>
+        <input type="text" name="name" placeholder="Enter your name / ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ" required>
+
+        <label>Phone Number <span class="lang-label">(ದೂರವಾಣಿ ಸಂಖ್ಯೆ)</span></label>
+        <input type="tel" name="phone" placeholder="10-digit phone number / ೧೦ ಅಂಕಿಯ ಸಂಖ್ಯೆ" pattern="[0-9]{10}" required>
+
+        <label>Feedback / Message <span class="lang-label">(ಪ್ರತಿಕ್ರಿಯೆ / ಸಂದೇಶ)</span></label>
+        <textarea name="message" placeholder="Write your feedback here... / ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಇಲ್ಲಿ ಬರೆಯಿರಿ..." required></textarea>
+
+        <label>Upload Images <span class="lang-label">(ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ)</span></label>
+        <input type="file" name="images" accept="image/*" multiple>
+
+        <button type="submit">Submit Feedback / ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಸಲ್ಲಿಸಿ</button>
+    </form>
+
+    <p class="note">
+        Your feedback will help us improve our farming services. <br>
+        ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆ ನಮ್ಮ ಕೃಷಿ ಸೇವೆಯನ್ನು ಉತ್ತಮಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.
+    </p>
+</section>
+
+</body>
+</html>

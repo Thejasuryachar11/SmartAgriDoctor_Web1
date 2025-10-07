@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <title>Disease Detection | SmartAgriDoctor</title>
+  <style>
+    /* --- Base Reset --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    /* --- Navbar --- */
+    header.navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2e7d32;
+      padding: 14px 32px;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header .logo {
+      font-size: 1.6em;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    nav ul.nav-links {
+      list-style: none;
+      display: flex;
+      gap: 15px;
+    }
+
+    nav ul.nav-links li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background 0.3s ease;
+    }
+
+    nav ul.nav-links li a:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .profile {
+      background-color: #1b5e20 !important;
+      padding: 8px 16px !important;
+      border-radius: 20px !important;
+    }
+
+    /* --- Page Heading --- */
+    section {
+      text-align: center;
+      margin: 2.5rem 0 1.5rem 0;
+      padding: 0 1rem;
+    }
+
+    section h1 {
+      font-size: 2.3em;
+      color: #043d12;
+      margin-bottom: 0.6rem;
+    }
+
+    section p {
+      color: #555;
+      font-size: 1rem;
+    }
+
+    /* --- Upload Card --- */
+    .upload-card {
+      max-width: 420px;
+      margin: 2rem auto;
+      background: #fff;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .upload-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .upload-card input[type="file"] {
+      margin-bottom: 20px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      transition: border 0.3s ease;
+    }
+
+    .upload-card input[type="file"]:focus {
+      border-color: #28a745;
+      outline: none;
+    }
+
+    .upload-card button {
+      background: #28a745;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .upload-card button:hover {
+      background: #218838;
+      transform: translateY(-2px);
+    }
+
+    /* --- Results Section --- */
+    .results {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: #fff;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .disease-name {
+      text-align: center;
+      color: #155724;
+      background-color: #d4edda;
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .result-image {
+      display: block;
+      margin: 0 auto 1.5rem auto;
+      max-width: 320px;
+      border-radius: 12px;
+      border: 3px solid #e0e0e0;
+    }
+
+    /* --- Accordion --- */
+    .accordion {
+      background-color: #f1f1f1;
+      color: #333;
+      cursor: pointer;
+      padding: 14px 20px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      outline: none;
+      transition: 0.3s;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-weight: 500;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .accordion:hover {
+      background-color: #e0e0e0;
+    }
+
+    .accordion.active {
+      background-color: #d6ffd6;
+    }
+
+    .panel {
+      padding: 15px 20px;
+      display: none;
+      background-color: #fafafa;
+      border-left: 4px solid #28a745;
+      margin-bottom: 12px;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* --- Language Button --- */
+    .btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      margin-top: 1.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      background-color: #45a049;
+    }
+
+    /* --- Action Buttons --- */
+    .action-buttons {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .action-buttons a {
+      background-color: white;
+      color: black;
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      border: 1px solid #ccc;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .action-buttons a:hover {
+      background-color: #f1f1f1;
+      transform: translateY(-2px);
+    }
+
+    /* --- Error --- */
+    .error-msg {
+      color: red;
+      margin-top: 2rem;
+      text-align: center;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">SmartAgriDoctor</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/pesticide">Store</a></li>
+        {% if 'user' in session %}
+          <li><a class="profile" href="{{ url_for('dashboard2') }}">👤 {{ session['user']['name'] }}</a></li>
+          <li><a href="/logout">Logout</a></li>
+        {% else %}
+          <li><a href="/login">Login</a></li>
+          <li><a href="/signup">Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Page Heading -->
+  <section>
+    <h1>🌿 Upload Crop Image for Disease Detection</h1>
+    <p>Identify plant diseases instantly and get remedies</p>
+  </section>
+
+  <!-- Upload Card -->
+  <div class="upload-card">
+    <form method="POST" enctype="multipart/form-data">
+      <input type="file" name="image" accept="image/*" required>
+      <button type="submit">🔍 Detect Disease</button>
+    </form>
+  </div>
+
+  {% if prediction %}
+  <div class="results">
+    <div class="disease-name">🩺 Detected Disease: {{ prediction }}</div>
+
+    <img src="{{ url_for('static', filename='uploads/' + image) }}" alt="Uploaded Image" class="result-image">
+
+    <button class="btn" onclick="toggleLanguage()">🌐 Switch to {{ 'English' if language == 'kn' else 'Kannada' }}</button>
+
+    <button class="accordion">🔬 Diagnosis & Symptoms</button>
+    <div class="panel">
+      <p id="symptoms-en" style="display:block;">{{ explanation_symptoms_en }}</p>
+      <p id="symptoms-kn" style="display:none;">{{ explanation_symptoms_kn }}</p>
+    </div>
+
+    <button class="accordion">🦠 Causes & Spread</button>
+    <div class="panel">
+      <p id="causes-en" style="display:block;">{{ explanation_causes_en }}</p>
+      <p id="causes-kn" style="display:none;">{{ explanation_causes_kn }}</p>
+    </div>
+
+    <button class="accordion">💊 Cure & Prevention</button>
+    <div class="panel">
+      <p id="treatment-en" style="display:block;">{{ explanation_treatment_en }}</p>
+      <p id="treatment-kn" style="display:none;">{{ explanation_treatment_kn }}</p>
+    </div>
+
+    <button class="accordion">🧪 Pesticide Recommendations</button>
+    <div class="panel">
+      <p id="pesticides-en" style="display:block;">{{ explanation_pesticides_en }}</p>
+      <p id="pesticides-kn" style="display:none;">{{ explanation_pesticides_kn }}</p>
+      <div class="action-buttons">
+        <a href="{{ url_for('pesticide') }}">🧪 View Pesticides</a>
+        <a href="{{ url_for('storelocator') }}">🏪 Find Nearest Medical Shop</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if explanation and "⚠️ Gemini API Error" in explanation %}
+  <div class="error-msg">
+    <h3>⚠️ Unable to fetch explanation</h3>
+    <pre>{{ explanation }}</pre>
+  </div>
+  {% endif %}
+
+  <!-- JS: Accordion + Language Toggle -->
+  <script>
+    const acc = document.getElementsByClassName("accordion");
+    for (let i = 0; i < acc.length; i++) {
+      acc[i].addEventListener("click", function() {
+        this.classList.toggle("active");
+        const panel = this.nextElementSibling;
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+      });
+    }
+
+    let isKannada = false;
+    function toggleLanguage() {
+      isKannada = !isKannada;
+      const enSections = document.querySelectorAll('[id$="-en"]');
+      const knSections = document.querySelectorAll('[id$="-kn"]');
+      enSections.forEach(e => e.style.display = isKannada ? 'none' : 'block');
+      knSections.forEach(e => e.style.display = isKannada ? 'block' : 'none');
+    }
+  </script>
+
+</body>
+</html>

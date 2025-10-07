@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="static\images\logo.png">
+<title>Find Nearby Pesticide Shops</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        color: #222; /* softer than pure black */
+    }
+    header {
+        background-color: #f4f4f4;
+        color: #111;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    h1 {
+        margin: 0;
+        font-size: 28px;
+    }
+    p {
+        margin-top: 5px;
+        font-size: 15px;
+        color: #555;
+    }
+    main {
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+    }
+    button {
+        padding: 12px 20px;
+        font-size: 16px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s ease;
+    }
+    button:hover {
+        background-color: #3b8c40;
+    }
+    #locationDetails {
+        margin-top: 20px;
+        font-size: 16px;
+        background: #fafafa;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.05);
+        display: inline-block;
+    }
+    .image-section img {
+    max-width: 100%;
+    border-radius: 50%; /* makes the image round */
+    margin-top: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    object-fit: cover; /* ensures the image covers the container without distortion */
+    width: 150px;      /* set fixed width */
+    height: 150px;     /* set fixed height (same as width) */
+}
+
+    .tips {
+        margin-top: 30px;
+        text-align: left;
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.05);
+    }
+    .tips h2 {
+        color: #4CAF50;
+        font-size: 20px;
+    }
+    .tips ul {
+        padding-left: 20px;
+    }
+    .tips li {
+        margin-bottom: 8px;
+        color: #333;
+    }
+    .purchase-btn {
+        margin-top: 25px;
+        background-color: #007bff;
+    }
+    .purchase-btn:hover {
+        background-color: #0056b3;
+    }
+</style>
+</head>
+<body>
+
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar" data-aos="fade-down" 
+    style="display: flex; justify-content: space-between; align-items: center; background-color: #2e7d32; padding: 10px 20px; color: white; position: sticky; top: 0; z-index: 1000;">
+    
+    <div class="logo" style="font-size: 1.5em; font-weight: bold;">SmartAgriDoctor</div>
+    
+    <nav>
+      <ul class="nav-links" style="list-style: none; display: flex; margin: 0; padding: 0;">
+        <li style="margin: 0 10px;">
+          <a href="/" style="color: white; text-decoration: none; font-weight: 500; padding: 6px 10px; border-radius: 4px;">Home</a>
+        </li>
+        <li style="margin: 0 10px;">
+          <a href="/pesticide" style="color: white; text-decoration: none; font-weight: 500; padding: 6px 10px; border-radius: 4px;">Store</a>
+        </li>
+        {% if 'user' in session %}
+          <li style="margin: 0 10px;">
+            <a class="profile" href="{{ url_for('dashboard2') }}" 
+              style="color: white; text-decoration: none; font-weight: 500; background-color: #1b5e20; padding: 6px 12px; border-radius: 20px;">
+              👤 {{ session['user']['name'] }}
+            </a>
+          </li>
+          <li style="margin: 0 10px;">
+            <a href="/logout" style="color: white; text-decoration: none; font-weight: 500; padding: 6px 10px; border-radius: 4px;">Logout</a>
+          </li>
+        {% else %}
+          <li style="margin: 0 10px;">
+            <a href="/login" style="color: white; text-decoration: none; font-weight: 500; padding: 6px 10px; border-radius: 4px;">Login</a>
+          </li>
+          <li style="margin: 0 10px;">
+            <a href="/signup" style="color: white; text-decoration: none; font-weight: 500; padding: 6px 10px; border-radius: 4px;">Sign Up</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Page-specific header -->
+  <header>
+    <h1>Find Nearby Pesticide Shops</h1>
+    <p>Locate the nearest agricultural supply stores instantly.</p>
+  </header>
+
+</body>
+
+
+<main>
+    <p id="loadingText">Detecting your location...</p>
+    <div id="locationDetails"></div>
+    <br>
+    <button onclick="openGoogleMaps()">Search Nearby Shops</button>
+
+    <div class="image-section">
+        <img src="static\images\pest.jpg" alt="Agricultural Shop" />
+
+    </div>
+
+    <div class="tips">
+        <h2>Farmer's Quick Tips</h2>
+        <ul>
+            <li>Always check pesticide expiry dates before purchase.</li>
+            <li>Wear gloves and masks while handling chemicals.</li>
+            <li>Store pesticides away from children and animals.</li>
+            <li>Follow usage instructions carefully for safety.</li>
+            <li>Buy from certified and trusted suppliers.</li>
+        </ul>
+    </div>
+
+    <button class="purchase-btn" onclick="location.href='{{ url_for('pesticide') }}'">
+    Go to our selling Page
+</button>
+
+</main>
+
+<script>
+let userLat = null;
+let userLng = null;
+
+window.onload = function() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            userLat = position.coords.latitude;
+            userLng = position.coords.longitude;
+            getLocationDetails(userLat, userLng);
+        }, function() {
+            document.getElementById("loadingText").innerText = "Location access denied.";
+        });
+    } else {
+        document.getElementById("loadingText").innerText = "Geolocation not supported.";
+    }
+};
+
+function getLocationDetails(lat, lng) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+        .then(response => response.json())
+        .then(data => {
+            let address = data.address;
+            let town = address.city || address.town || address.village || "Unknown";
+            let district = address.county || "Unknown";
+            let state = address.state || "Unknown";
+            document.getElementById("loadingText").innerText = "";
+            document.getElementById("locationDetails").innerHTML = 
+                `<strong>Your Location:</strong> ${town}, ${district}, ${state}`;
+        })
+        .catch(error => {
+            console.error("Error fetching location details:", error);
+            document.getElementById("loadingText").innerText = "Error getting location.";
+        });
+}
+
+function openGoogleMaps() {
+    if (userLat && userLng) {
+        let mapsUrl = `https://www.google.com/maps/search/pesticide+shop/@${userLat},${userLng},14z`;
+        window.open(mapsUrl, "_blank");
+    } else {
+        alert("Location not detected yet.");
+    }
+}
+</script>
+
+</body>
+</html>
